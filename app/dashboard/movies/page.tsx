@@ -24,7 +24,7 @@ export default function DashboardMoviesPage() {
       <div className="h-9 w-full bg-teal-300 rounded-md"></div>
 
       {/* Movies Table */}
-      <MovieData />
+      <MovieData query="" />
     </div>
   );
 }
