@@ -1,5 +1,4 @@
-import { PlusIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import AddMovieDialog from "@/components/dashboard/add-movie-dialog";
 import MovieData from "./movie-data";
 
 export default function DashboardMoviesPage() {
@@ -15,10 +14,7 @@ export default function DashboardMoviesPage() {
           </p>
         </div>
 
-        <Button size="lg" className="rounded-md has-[>svg]:px-3">
-          <PlusIcon className="mr-2 h-4 w-4" />
-          Add Movie
-        </Button>
+        <AddMovieDialog />
       </div>
 
       <div className="h-9 w-full bg-teal-300 rounded-md"></div>

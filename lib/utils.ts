@@ -16,3 +16,40 @@ export function getImageUrl(person: Person, size = "s") {
     "https://react.dev/images/docs/scientists/" + person.imageId + size + ".jpg"
   );
 }
+
+export function getAllYears(): string[] {
+  return Array.from({ length: 100 }, (_, idx) =>
+    (new Date().getFullYear() - idx).toString(),
+  );
+}
+
+export function getAllGenres(): string[] {
+  return [
+    "Action",
+    "Adventure",
+    "Animation",
+    "Biography",
+    "Comedy",
+    "Crime",
+    "Documentary",
+    "Drama",
+    "Family",
+    "Fantasy",
+    "Film-Noir",
+    "History",
+    "Horror",
+    "Music",
+    "Musical",
+    "Mystery",
+    "Romance",
+    "Sci-Fi",
+    "Sport",
+    "Thriller",
+    "War",
+    "Western",
+  ];
+}
+
+export function getAllStatuses(): string[] {
+  return ["Published", "Draft", "Archived"];
+}

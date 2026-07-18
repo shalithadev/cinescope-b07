@@ -1,7 +1,8 @@
 "use server";
 
 import { db } from "@/db";
-import type { MoviesActionResponse } from "@/actions/types";
+import type { AddMovieData, MoviesActionResponse } from "@/actions/types";
+import { success } from "better-auth";
 
 // Server-side function / Server action to fetch movies from the API
 export async function getMovies() {
@@ -35,7 +36,8 @@ export async function getMovies() {
 export async function searchMovies(query: string) {
   try {
     const movies = await db
-      .collection("movies")
+      // .collection("movies")
+      .collection("movies_v2")
       .find({ title: { $regex: query, $options: "i" } }) // Case-insensitive search for titles containing the query
       .limit(50)
       .toArray();
@@ -60,6 +62,36 @@ export async function searchMovies(query: string) {
       message: "An error occurred while searching for movies.",
       data: [],
     };
+  }
+}
+
+export async function addMovie(movieDoc: AddMovieData) {
+  console.log("SERVER::", movieDoc);
+  if (!movieDoc.title || !movieDoc.year) {
+    return {
+      success: false,
+      message: "Title and Year are required fields.",
+      data: null,
+    };
+  }
+
+  try {
+    const result = await db.collection("movies_v2").insertOne(movieDoc);
+
+    if (result.acknowledged) {
+      return {
+        success: true,
+        message: "Movie added successfully",
+      };
+    } else {
+      return {
+        success: true,
+        message: "Failed to add movie",
+        data: null,
+      };
+    }
+  } catch {
+    //
   }
 }
 
