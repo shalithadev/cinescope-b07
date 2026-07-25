@@ -33,6 +33,6 @@ export default async function MovieData({ query = "" }: MovieDataProps) {
   // To test the error handling, you can uncomment the following line to simulate an error scenario
   // throw new Error("No movies found in the database.");
 
-  // console.log("Fetched movie data:", refinedMovies);
+  console.log("Fetched movie data:", refinedMovies);
   return <MovieTable movies={refinedMovies} />;
 }

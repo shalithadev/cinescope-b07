@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,15 +22,19 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MoreHorizontalIcon } from "lucide-react";
 // import { MOVIES_DATA } from "@/lib/data"; // No longer needed since we are fetching data from the server
-import type { Movie } from "./types";
 import { MovieThumbnail } from "./movie-thumbnail";
 import { cn } from "@/lib/utils";
+import UpdateMovieDialog from "@/components/dashboard/update-movie-dialog";
+import type { Movie } from "./types";
 
 interface MovieTableProps {
   movies: Movie[];
 }
 
 export default function MovieTable({ movies }: MovieTableProps) {
+  const [showUpdateDialog, setShowUpdateDialog] = useState(false);
+  const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
+
   const getStatusBadgeClass = (status: string) => {
     switch (status.toLowerCase()) {
       case "published":
@@ -128,7 +133,10 @@ export default function MovieTable({ movies }: MovieTableProps) {
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       className="cursor-pointer"
-                      onClick={() => {}}
+                      onClick={() => {
+                        setShowUpdateDialog(true);
+                        setSelectedMovie(movie);
+                      }}
                     >
                       Edit
                     </DropdownMenuItem>
@@ -146,6 +154,12 @@ export default function MovieTable({ movies }: MovieTableProps) {
           ))}
         </TableBody>
       </Table>
+
+      <UpdateMovieDialog
+        open={showUpdateDialog}
+        onOpenChange={setShowUpdateDialog}
+        movie={selectedMovie}
+      />
     </div>
   );
 }

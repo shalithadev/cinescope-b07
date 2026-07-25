@@ -1,6 +1,8 @@
 import AddMovieDialog from "@/components/dashboard/add-movie-dialog";
 import MovieData from "./movie-data";
 
+export const maxDuration = 180;
+
 export default function DashboardMoviesPage() {
   return (
     <div className="space-y-4 flex-1 p-4 md:p-8">

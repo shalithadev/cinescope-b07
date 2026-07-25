@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
       new URL("https://m.media-amazon.com/**"),
     ],
   },
+  staticPageGenerationTimeout: 180,
 };
 
 export default nextConfig;

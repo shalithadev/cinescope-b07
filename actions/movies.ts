@@ -1,8 +1,8 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import type { AddMovieData, MoviesActionResponse } from "@/actions/types";
-import { success } from "better-auth";
 
 // Server-side function / Server action to fetch movies from the API
 export async function getMovies() {
@@ -79,19 +79,27 @@ export async function addMovie(movieDoc: AddMovieData) {
     const result = await db.collection("movies_v2").insertOne(movieDoc);
 
     if (result.acknowledged) {
+      // Revalidate Movies
+      revalidatePath("/dashboard/movies");
+
       return {
         success: true,
         message: "Movie added successfully",
       };
     } else {
       return {
-        success: true,
+        success: false,
         message: "Failed to add movie",
         data: null,
       };
     }
-  } catch {
-    //
+  } catch (error) {
+    console.log("Error adding movie", error);
+    return {
+      success: false,
+      message: "An error occurred while adding the movie.",
+      data: null,
+    };
   }
 }
 

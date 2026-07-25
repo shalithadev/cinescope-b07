@@ -34,8 +34,8 @@ export default function AddMovieDialog() {
           </DialogDescription>
         </DialogHeader>
 
-        {/* Add Movie Form */}
-        <AddMovieForm />
+        {/* Add Movie Form is the child component of add movie dialog */}
+        <AddMovieForm showDialog={setIsOpen} />
       </DialogContent>
     </Dialog>
   );

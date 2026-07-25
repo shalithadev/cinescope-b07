@@ -7,7 +7,7 @@ export async function GET(request: Request) {
     const limit = searchParams.get("limit") || "50"; // Default to 50 if not provided
 
     const movies = await db
-      .collection("movies")
+      .collection("movies_v2")
       .find()
       .limit(parseInt(limit))
       .sort({ released: -1 }) // Sort by release date in descending order (newest first)

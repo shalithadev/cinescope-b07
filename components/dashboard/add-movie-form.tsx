@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,7 +18,12 @@ import { getAllYears, getAllGenres, getAllStatuses } from "@/lib/utils";
 import { addMovie } from "@/actions/movies";
 import type { AddMovieData } from "@/actions/types";
 
-export default function AddMovieForm() {
+interface AddMovieFormProps {
+  showDialog: (value: boolean) => void;
+}
+
+export default function AddMovieForm({ showDialog }: AddMovieFormProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const YEARS = getAllYears(); // Generate an array of years from the current year down to 100 years ago
   const GENRES = getAllGenres(); // Generate an array of predefined movie genres
   const STATUSES = getAllStatuses(); // Generate an array from predefined statuses list
@@ -41,12 +49,20 @@ export default function AddMovieForm() {
       lastUpdated: new Date().toISOString(),
     };
 
+    setIsSubmitting(true);
+
     try {
       const response = await addMovie(movie);
+
+      if (response.success) {
+        showDialog(false);
+      }
 
       console.log("CLIENT::", response);
     } catch (error) {
       console.log("Error adding movie", error);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -227,11 +243,24 @@ export default function AddMovieForm() {
 
       {/* Action Buttons needs to be inside the form */}
       <DialogFooter className="bg-white">
-        <Button type="reset" variant="outline" size="lg" className="min-w-25.5">
+        <Button
+          type="reset"
+          variant="outline"
+          size="lg"
+          className="min-w-25.5"
+          disabled={isSubmitting}
+          onClick={() => showDialog(false)}
+        >
           Cancel
         </Button>
-        <Button type="submit" size="lg" className="min-w-25.5">
-          {"Add Movie"}
+
+        <Button
+          type="submit"
+          size="lg"
+          className="min-w-25.5"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Adding..." : "Add Movie"}
         </Button>
       </DialogFooter>
     </form>
