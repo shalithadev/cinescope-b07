@@ -25,6 +25,8 @@ import { MoreHorizontalIcon } from "lucide-react";
 import { MovieThumbnail } from "./movie-thumbnail";
 import { cn } from "@/lib/utils";
 import UpdateMovieDialog from "@/components/dashboard/update-movie-dialog";
+import DeleteMovieDialog from "@/components/dashboard/delete-movie-dialog";
+import { deleteMovie } from "@/actions/movies";
 import type { Movie } from "./types";
 
 interface MovieTableProps {
@@ -33,7 +35,26 @@ interface MovieTableProps {
 
 export default function MovieTable({ movies }: MovieTableProps) {
   const [showUpdateDialog, setShowUpdateDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false); // State to manage the delete action
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
+
+  const handleDeleteMovie = async (movieId: string) => {
+    setIsDeleting(true);
+    try {
+      const result = await deleteMovie(movieId);
+      if (result.success) {
+        setShowDeleteDialog(false); // Close the dialog after successful deletion
+        setSelectedMovie(null); // Clear the selected movie after deletion
+      } else {
+        console.log("Failed to delete movie:", result.message);
+      }
+    } catch (error) {
+      console.log("An error occurred while deleting the movie:", error);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const getStatusBadgeClass = (status: string) => {
     switch (status.toLowerCase()) {
@@ -47,6 +68,7 @@ export default function MovieTable({ movies }: MovieTableProps) {
         return "bg-gray-100 text-gray-800 border-gray-200";
     }
   };
+
   return (
     <div className="rounded-md border">
       <Table>
@@ -143,7 +165,10 @@ export default function MovieTable({ movies }: MovieTableProps) {
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       className="text-destructive cursor-pointer"
-                      onClick={() => {}}
+                      onClick={() => {
+                        setShowDeleteDialog(true);
+                        setSelectedMovie(movie);
+                      }}
                     >
                       Delete
                     </DropdownMenuItem>
@@ -158,6 +183,14 @@ export default function MovieTable({ movies }: MovieTableProps) {
       <UpdateMovieDialog
         open={showUpdateDialog}
         onOpenChange={setShowUpdateDialog}
+        movie={selectedMovie}
+      />
+
+      <DeleteMovieDialog
+        open={showDeleteDialog}
+        onOpenChange={setShowDeleteDialog}
+        onConfirmDelete={handleDeleteMovie}
+        isLoading={isDeleting}
         movie={selectedMovie}
       />
     </div>

@@ -1,5 +1,6 @@
 "use server";
 
+import { ObjectId } from "mongodb";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import type { AddMovieData, MoviesActionResponse } from "@/actions/types";
@@ -98,6 +99,84 @@ export async function addMovie(movieDoc: AddMovieData) {
     return {
       success: false,
       message: "An error occurred while adding the movie.",
+      data: null,
+    };
+  }
+}
+
+// Server-side function / Server action to update a movie in the database
+// Based on direct MongoDB query using the movie's ObjectId
+export async function updateMovie(id: string, movieDoc: AddMovieData) {
+  // console.log("SERVER::", movieDoc);
+  // Validate the movieDoc to ensure required fields are present
+  if (!movieDoc.title || !movieDoc.year) {
+    return {
+      success: false,
+      message: "Title and Year are required fields.",
+      data: null,
+    };
+  }
+
+  try {
+    const result = await db.collection("movies_v2").updateOne(
+      { _id: ObjectId.createFromHexString(id) },
+      { $set: movieDoc },
+      { upsert: false }, // Do not create a new document if the movie does not exist
+    );
+
+    if (result.acknowledged) {
+      // Revalidate Movies
+      revalidatePath("/dashboard/movies");
+
+      return {
+        success: true,
+        message: "Movie updated successfully",
+      };
+    } else {
+      return {
+        success: false,
+        message: "Failed to update movie",
+        data: null,
+      };
+    }
+  } catch (error) {
+    console.log("Error updating movie", error);
+    return {
+      success: false,
+      message: "An error occurred while updating the movie.",
+      data: null,
+    };
+  }
+}
+
+// Server-side function / Server action to delete a movie from the database
+// Based on direct MongoDB query using the movie's ObjectId
+export async function deleteMovie(id: string) {
+  try {
+    const result = await db
+      .collection("movies_v2")
+      .deleteOne({ _id: ObjectId.createFromHexString(id) });
+
+    if (result.acknowledged && result.deletedCount > 0) {
+      // Revalidate Movies
+      revalidatePath("/dashboard/movies");
+
+      return {
+        success: true,
+        message: "Movie deleted successfully",
+      };
+    } else {
+      return {
+        success: false,
+        message: "Failed to delete movie",
+        data: null,
+      };
+    }
+  } catch (error) {
+    console.log("Error deleting movie", error);
+    return {
+      success: false,
+      message: "An error occurred while deleting the movie.",
       data: null,
     };
   }

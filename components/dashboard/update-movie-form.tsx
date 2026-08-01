@@ -15,7 +15,7 @@ import {
 import { DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { getAllYears, getAllGenres, getAllStatuses } from "@/lib/utils";
-import { addMovie } from "@/actions/movies";
+import { updateMovie } from "@/actions/movies";
 import type { AddMovieData } from "@/actions/types";
 import type { Movie } from "@/app/dashboard/movies/types";
 
@@ -32,7 +32,16 @@ export default function UpdateMovieForm({
   const [formState, setFormState] = useState({
     title: movie?.title || "",
     year: movie?.year || "",
+    director: movie?.directors?.[0] || "",
+    genre: movie?.genres?.[0] || "",
+    rating: movie?.imdb?.rating || "",
+    runtime: movie?.runtime || "",
+    overview: movie?.plot || "",
+    poster: movie?.poster || "",
+    backdrop: movie?.backdrop || "",
+    status: movie?.status || "",
   });
+  const [error, setError] = useState<string | null>(null);
   const YEARS = getAllYears(); // Generate an array of years from the current year down to 100 years ago
   const GENRES = getAllGenres(); // Generate an array of predefined movie genres
   const STATUSES = getAllStatuses(); // Generate an array from predefined statuses list
@@ -48,7 +57,7 @@ export default function UpdateMovieForm({
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
 
-    const movie: AddMovieData = {
+    const movieDocument: AddMovieData = {
       title: formData.get("title") ?? "",
       year: Number(formData.get("year")) ?? "",
       directors: [formData.get("director") ?? ""],
@@ -65,18 +74,27 @@ export default function UpdateMovieForm({
       lastUpdated: new Date().toISOString(),
     };
 
+    console.log("Submitting movie:", movie);
+
     setIsSubmitting(true);
 
     try {
-      const response = await addMovie(movie);
+      if (!movie || !movie.id) {
+        setError("Invalid movie data. Cannot update the movie.");
+        return;
+      }
+
+      const response = await updateMovie(movie.id, movieDocument);
+      // console.log("CLIENT::", response);
 
       if (response.success) {
         showDialog(false);
+      } else {
+        console.error("Failed to update movie:", response.message);
+        setError(response.message || "Failed to update the movie.");
       }
-
-      console.log("CLIENT::", response);
     } catch (error) {
-      console.log("Error adding movie", error);
+      console.log("Error updating movie", error);
     } finally {
       setIsSubmitting(false);
     }
@@ -97,7 +115,7 @@ export default function UpdateMovieForm({
             className="h-9"
             value={formState.title}
             onChange={handleChange}
-            required
+            // required
           />
         </div>
 
@@ -141,6 +159,8 @@ export default function UpdateMovieForm({
             type="text"
             placeholder="Enter Director Name"
             className="h-9"
+            value={formState.director}
+            onChange={handleChange}
           />
         </div>
 
@@ -148,7 +168,13 @@ export default function UpdateMovieForm({
           <Label htmlFor="genre">
             Genre<span className="text-red-500">*</span>
           </Label>
-          <Select name="genre">
+          <Select
+            name="genre"
+            value={formState.genre}
+            onValueChange={(value) =>
+              setFormState((prev) => ({ ...prev, genre: value }))
+            }
+          >
             <SelectTrigger
               className="w-full data-[size=default]:h-9 mb-0"
               size="default"
@@ -184,6 +210,8 @@ export default function UpdateMovieForm({
             max="10"
             placeholder="IMDb Rating (e.g., 7.5)"
             className="h-9"
+            value={formState.rating}
+            onChange={handleChange}
           />
         </div>
 
@@ -200,6 +228,8 @@ export default function UpdateMovieForm({
             max="1000"
             placeholder="Runtime in minutes (e.g., 120)"
             className="h-9"
+            value={formState.runtime}
+            onChange={handleChange}
           />
         </div>
       </div>
@@ -211,6 +241,8 @@ export default function UpdateMovieForm({
           name="overview"
           placeholder="Enter Movie Overview"
           className="h-25 w-full resize-none"
+          value={formState.overview}
+          onChange={handleChange}
         />
       </div>
 
@@ -225,6 +257,8 @@ export default function UpdateMovieForm({
             type="text"
             placeholder="URL to movie poster image"
             className="h-9"
+            value={formState.poster}
+            onChange={handleChange}
           />
         </div>
 
@@ -238,12 +272,20 @@ export default function UpdateMovieForm({
             type="text"
             placeholder="URL to movie backdrop image"
             className="h-9"
+            value={formState.backdrop}
+            onChange={handleChange}
           />
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="status">Status</Label>
-          <Select name="status">
+          <Select
+            name="status"
+            value={formState.status}
+            onValueChange={(value) =>
+              setFormState((prev) => ({ ...prev, status: value }))
+            }
+          >
             <SelectTrigger
               className="w-full data-[size=default]:h-9 mb-0"
               size="default"
@@ -255,7 +297,7 @@ export default function UpdateMovieForm({
                 {STATUSES.map((status, idx) => (
                   <SelectItem
                     key={`status-${idx}`}
-                    value={status}
+                    value={status.toLowerCase()}
                     className="h-9"
                   >
                     {status}
@@ -266,6 +308,8 @@ export default function UpdateMovieForm({
           </Select>
         </div>
       </div>
+
+      <div>{error && <p className="text-red-500 text-xs">{error}</p>}</div>
 
       {/* Action Buttons needs to be inside the form */}
       <DialogFooter className="bg-white">
@@ -286,7 +330,7 @@ export default function UpdateMovieForm({
           className="min-w-25.5"
           disabled={isSubmitting}
         >
-          {isSubmitting ? "Adding..." : "Add Movie"}
+          {isSubmitting ? "Saving..." : "Save Changes"}
         </Button>
       </DialogFooter>
     </form>
