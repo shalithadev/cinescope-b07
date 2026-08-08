@@ -18,6 +18,9 @@ interface DeleteMovieDialogProps {
   movie?: Movie | null;
 }
 
+// Dumb component that is used to open the Delete Movie Confirmation Dialog.
+// It is used in the MovieCard component when the user clicks on the "Delete" button.
+// The actual deletion logic is handled by the parent component through the onConfirmDelete callback.
 export default function DeleteMovieDialog({
   open,
   onOpenChange,

@@ -16,6 +16,9 @@ interface UpdateMovieDialogProps {
   movie?: Movie | null; // Assuming movie is a MongoDB document with an _id field
 }
 
+// This is dumb component that is used to open the Update Movie Form in a dialog.
+// It is used in the MovieCard component when the user clicks on the "Edit" button.
+// The UpdateMovieForm component is the child component of this dialog and is responsible for rendering the form to update the movie details.
 export default function UpdateMovieDialog({
   movie,
   open,

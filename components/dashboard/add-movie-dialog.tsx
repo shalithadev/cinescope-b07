@@ -13,6 +13,9 @@ import {
 } from "@/components/ui/dialog";
 import AddMovieForm from "./add-movie-form";
 
+// This is a smart component that is used to open the Add Movie Form in a dialog.
+// It is used in the MovieSelectors component when the user clicks on the "Add Movie" button.
+// The AddMovieForm component is the child component of this dialog and is responsible for rendering the form to add a new movie.
 export default function AddMovieDialog() {
   const [isOpen, setIsOpen] = useState(false);
   return (
