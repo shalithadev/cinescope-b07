@@ -13,7 +13,7 @@ const NAV_LINKS = [
 // Header Component: Server Component
 export default function MainNav() {
   return (
-    <header className="sticky w-full top-0 z-1 bg-background border-b border-primary/20">
+    <header className="sticky w-full top-0 z-10 bg-background border-b border-primary/20">
       <div className="flex items-center container max-w-350 mx-auto px-8 h-16">
         <Link href="/" className="flex items-center gap-2">
           <Logo />

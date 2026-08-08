@@ -12,7 +12,12 @@ export default async function MovieData({ query = "" }: MovieDataProps) {
   const { data, success } = await searchMovies(query);
 
   if (!success) {
-    throw new Error("No movies found in the database.");
+    // throw new Error("No movies found in the database.");
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div>No movies found in the database. ☹️</div>
+      </div>
+    );
   }
 
   const refinedMovies = data.map((movie) => ({

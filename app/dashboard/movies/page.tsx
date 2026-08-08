@@ -4,7 +4,19 @@ import MovieSelectors from "./movie-selectors";
 
 export const maxDuration = 180;
 
-export default function DashboardMoviesPage() {
+interface DashboardMoviesPageProps {
+  searchParams: Promise<{
+    q?: string;
+  }>;
+}
+
+export default async function DashboardMoviesPage({
+  searchParams,
+}: DashboardMoviesPageProps) {
+  const params = await searchParams;
+  // console.log("DashboardMoviesPage searchParams:", params);
+  const query = params.q || "";
+
   return (
     <div className="space-y-4 flex-1 p-4 md:p-8">
       <div className="flex items-center justify-between">
@@ -21,10 +33,10 @@ export default function DashboardMoviesPage() {
       </div>
 
       {/* Movie Selectors */}
-      <MovieSelectors query="" />
+      <MovieSelectors query={query} />
 
       {/* Movies Table */}
-      <MovieData query="" />
+      <MovieData query={query} />
     </div>
   );
 }

@@ -12,7 +12,7 @@ export default function HeroBanner() {
       </div>
 
       {/* Hero Content */}
-      <div className="container mx-auto relative z-20 px-4 py-32 md:py-40 lg:py-52">
+      <div className="container mx-auto relative z-1 px-4 py-32 md:py-40 lg:py-52">
         <div className="flex flex-col items-center justify-center space-y-6 text-center">
           <div className="max-w-3xl space-y-4">
             <h1 className="text-4xl font-bold tracking-tighter text-white drop-shadow-md sm:text-5xl md:text-6xl lg:text-7xl">

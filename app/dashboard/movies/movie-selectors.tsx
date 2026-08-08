@@ -1,6 +1,8 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { useDebouncedCallback } from "use-debounce";
 import { SearchIcon, SlidersHorizontalIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -18,10 +20,41 @@ interface MovieSelectorsProps {
 }
 
 export default function MovieSelectors({ query }: MovieSelectorsProps) {
+  const pathname = usePathname();
+  const { replace } = useRouter();
+
   const [searchQuery, setSearchQuery] = useState(query);
   const statuses = getAllStatuses(); // Assuming this function returns an array of status options
   const statusOptions = ["All", ...statuses]; // Combine "All" with the statuses
   const years = getAllYears(); // Assuming this function returns an array of year options
+
+  // Debounced search handler to avoid excessive URL updates & database queries while typing
+  const handleSearch = useDebouncedCallback((term: string) => {
+    const params = new URLSearchParams(query ? `q=${query}` : "");
+
+    if (term && term.trim() !== "") {
+      params.set("q", term);
+    } else {
+      params.delete("q");
+    }
+
+    replace(`${pathname}?${params.toString()}`);
+    // console.log("Search Query:", term);
+  }, 300);
+
+  // Normal method without debounce
+  // const handleSearch = (term: string) => {
+  //   const params = new URLSearchParams(query ? `q=${query}` : "");
+
+  //   if (term && term.trim() !== "") {
+  //     params.set("q", term);
+  //   } else {
+  //     params.delete("q");
+  //   }
+
+  //   replace(`${pathname}?${params.toString()}`);
+  //   console.log("Search Query:", term);
+  // };
 
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -32,7 +65,10 @@ export default function MovieSelectors({ query }: MovieSelectorsProps) {
           placeholder="Search movies..."
           className="h-9 rounded-md px-3"
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(e) => {
+            setSearchQuery(e.target.value);
+            handleSearch(e.target.value);
+          }}
         />
       </div>
       <div className="flex items-center gap-x-2">
