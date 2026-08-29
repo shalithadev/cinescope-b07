@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import AddMovieDialog from "@/components/dashboard/add-movie-dialog";
-import MovieData from "./movie-data";
+import MovieData, { MovieDataSkeleton } from "./movie-data";
 import MovieSelectors from "./movie-selectors";
 
 export const maxDuration = 180;
@@ -9,6 +10,8 @@ interface DashboardMoviesPageProps {
     q?: string;
   }>;
 }
+
+export const dynamic = "auto";
 
 export default async function DashboardMoviesPage({
   searchParams,
@@ -36,7 +39,9 @@ export default async function DashboardMoviesPage({
       <MovieSelectors query={query} />
 
       {/* Movies Table */}
-      <MovieData query={query} />
+      <Suspense fallback={<MovieDataSkeleton />}>
+        <MovieData query={query} />
+      </Suspense>
     </div>
   );
 }

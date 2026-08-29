@@ -1,23 +1,8 @@
 import type { Metadata } from "next";
-// TODO: Explain later next/fonts
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
+import { geistMono, geistSans, inter } from "@/app/font";
 import { cn } from "@/lib/utils";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: {
@@ -45,7 +30,10 @@ export default function RootLayout({
       )}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col relative">{children}</body>
+      <body className="min-h-full flex flex-col relative">
+        <NextTopLoader color="#1dd1a1" />
+        {children}
+      </body>
     </html>
   );
 }

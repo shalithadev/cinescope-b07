@@ -5,6 +5,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { MovieData } from "@/lib/types";
 import { Badge } from "../ui/badge";
+// Next.js Image API: Automatic Resizing, Lazy Loading, Format Optimizations, Caching, Compression
 import Image from "next/image";
 
 interface MovieCardProps {
@@ -26,6 +27,7 @@ export default function MovieCard({ movie }: MovieCardProps) {
           height={450}
           className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
           onError={() => setPosterUrl("/placeholder.svg")}
+          unoptimized
         />
       </div>
       <CardContent className="p-4">
