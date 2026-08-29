@@ -15,7 +15,9 @@ export async function getMovies() {
         headers: {
           "Content-Type": "application/json",
         },
-        cache: "no-store",
+        // Use ISR instead of forcing no-store to avoid making the root route dynamic.
+        // Revalidate every 60 seconds (adjust as needed).
+        next: { revalidate: 60 },
       },
     );
 
